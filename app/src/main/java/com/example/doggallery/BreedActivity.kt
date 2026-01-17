@@ -11,6 +11,9 @@ import com.squareup.picasso.Picasso
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.example.doggallery.data.FavoritesDataStore
 
 class BreedActivity : AppCompatActivity() {
 
@@ -52,18 +55,17 @@ class BreedActivity : AppCompatActivity() {
 
         btnFavorite.setOnClickListener {
             imageUrl?.let { url ->
-                val prefs = getSharedPreferences("favorites", MODE_PRIVATE)
-                val set =
-                    prefs.getStringSet("images", mutableSetOf())!!.toMutableSet()
+                lifecycleScope.launch {
+                    FavoritesDataStore.addFavorite(this@BreedActivity, url)
 
-                set.add(url)
-
-                prefs.edit()
-                    .putStringSet("images", set)
-                    .apply()
-
-                Toast.makeText(this, "Favoritado!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@BreedActivity,
+                        "Favoritado!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
+
     }
 }
